@@ -5142,17 +5142,7 @@ body{
   /* ---------- 명단 일괄 추가 (업로드해준 aa수련생명단.txt 기준) ----------
      이미 명단에 있는 이름은 절대 건드리지 않고(순서·성별·기록·계급·훈장·명찰 그대로),
      현재 명단에 없는 이름만 새로 추가함. */
-  const BULK_IMPORT_NAMES_20260911 = [
-    '김도아', '김오름', '정연아', '김시우', '김나연', '김해솔', '박윤', '배도준', '오하람', '오하율',
-    '유다현', '육지훈', '이도훈', '이준후', '김윤찬', '김나윤', '김동현', '김이준', '김정현', '류시우',
-    '박서준', '박유민', '박하윤', '배찬우', '송소은', '신혜성', '엄태준', '오하진', '이동율', '이라율',
-    '이상효', '이시아', '이유빈', '이주호', '정다현', '정연우', '정이도', '조예준', '지윤채', '최서은',
-    '편소이', '허윤', '조예린', '김온유', '김서진', '곽시연', '김민성', '김시우', '김연중', '김유찬',
-    '김지운', '남광연', '박건', '서재윤', '신수호', '유이준', '유정우', '유준혁', '이지후', '이태양',
-    '장연우', '최다온', '홍시우', '강시우', '김서율', '이민석', '곽리온', '김서중', '김지오', '신서우',
-    '오지유', '위연주', '장윤우', '정지우', '권자윤', '김하빈', '송지혁', '양하온', '양하준', '이상호',
-    '이아름', '이주아', '장원준', '표재영', '곽아인', '이상민'
-  ];
+  const BULK_IMPORT_NAMES_20260911 = []; // 원생 이름은 공개 코드에 두지 않아요 (명단은 저장된 기록·클라우드에 있어요)
   (function bulkImportRosterNames(){
     let added = false;
     BULK_IMPORT_NAMES_20260911.forEach(raw => {
@@ -11992,23 +11982,9 @@ body{
     const DATE = '2026-09-21';
     const tsOf = (hhmm) => new Date(DATE + 'T' + hhmm + ':00+09:00').getTime();
 
-    const speedList = [
-      { name:'유이준', mode:'gather', count:85,  time:'15:02' },
-      { name:'곽소이', mode:'gather', count:67,  time:'15:03' },
-      { name:'김하빈', mode:'double', count:51,  time:'15:04' },
-      { name:'편소이', mode:'gather', count:118, time:'15:05' },
-      { name:'김지운', mode:'double', count:41,  time:'15:05' },
-      { name:'이아름', mode:'double', count:56,  time:'15:06' }
+    const speedList = [ // 원생 이름이 들어간 복구 자료는 공개 코드에서 뺐어요 (기록은 로그인한 클라우드에 있어요)
     ];
     const lbList = [
-      { name:'김서중', cleared:1, deathLevel:2, deathSecond:8.0,  exp:75 },
-      { name:'김유찬', cleared:1, deathLevel:2, deathSecond:19.2, exp:75 },
-      { name:'유준혁', cleared:2, deathLevel:3, deathSecond:2.9,  exp:150 },
-      { name:'편소이', cleared:3, deathLevel:4, deathSecond:10.1, exp:225 },
-      { name:'김하빈', cleared:2, deathLevel:3, deathSecond:11.5, exp:150 },
-      { name:'이아름', cleared:8, deathLevel:9, deathSecond:18.9, exp:750 },
-      { name:'유이준', cleared:2, deathLevel:3, deathSecond:18.4, exp:150 },
-      { name:'김지운', cleared:3, deathLevel:4, deathSecond:4.5,  exp:225 }
     ];
 
     // v16: 명단에 없는 이름에는 넣지 않음 (새 폰/빈 저장소에서 남의 기록이 생기던 문제)
