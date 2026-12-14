@@ -3612,7 +3612,7 @@ body{
   <div class="masthead">
     <h1>정도 줄넘기 시합</h1>
     <p>최대 16명 · 4×4 자리 배치 · 걸리면 터치 · 자동 순위</p>
-    <p style="font-size:11px; opacity:0.55; margin-top:2px;">파일 버전: 2026-11-05-v26 (랭킹 1~3위 개수 안 보이던 문제 · 끝나면 2초 개수 표시) / 이전: 2026-11-04-v25 (랭킹 이름 잘림·한계돌파 16명 화면 맞춤·배경음악) / 이전: 2026-09-22-v24 (한계돌파 기술이 난이도에 맞게 안 나오던 버그 수정 · 백업에 한계돌파 기술·타임어택 기술·모든 프리셋 포함 · 타임어택 프리셋 · 스피드 카운트다운 · 번갈아뛰기 ±1 · 판정버튼 확대 · 스피드 경험치 새 기준 + 기존 기록 하향 패치 · 팀전 기록 직접 추가 · 스피드 기준 원래대로·등급별 경험치 3~5배 · 팀전 박스 팀색 구분 · 스피드 랭킹 줄 정리 · 계급 JSON·백업 가져오기에 계급 이미지 미리보기 · 플레이어 박스·랭킹 정렬 개선 · 보안 점검: 이름/이미지/백업 파일 검증 · 계급 계산 안전장치 · 중복 기록으로 계급 튀는 문제 수정 · 백업 완전 복원 · 계급 보정 겹침 방지 · 점검 도구) / 이전: v13 (한계돌파 도전자 카드 글씨 확대 · 전체 백업에 스피드/타임어택/한계돌파 기록·층별 기술·프리셋 포함)</p>
+    <p style="font-size:11px; opacity:0.55; margin-top:2px;">파일 버전: 2026-12-14-v27 (넘은 개수·경험치 분리 · 한계돌파/미션은 0.5초에 1개로 기록 · 스피드 경험치 2배 · 기록·계급 초기화(백업 후)) / 이전: 2026-11-05-v26 (랭킹 1~3위 개수 안 보이던 문제 · 끝나면 2초 개수 표시) / 이전: 2026-11-04-v25 (랭킹 이름 잘림·한계돌파 16명 화면 맞춤·배경음악) / 이전: 2026-09-22-v24 (한계돌파 기술이 난이도에 맞게 안 나오던 버그 수정 · 백업에 한계돌파 기술·타임어택 기술·모든 프리셋 포함 · 타임어택 프리셋 · 스피드 카운트다운 · 번갈아뛰기 ±1 · 판정버튼 확대 · 스피드 경험치 새 기준 + 기존 기록 하향 패치 · 팀전 기록 직접 추가 · 스피드 기준 원래대로·등급별 경험치 3~5배 · 팀전 박스 팀색 구분 · 스피드 랭킹 줄 정리 · 계급 JSON·백업 가져오기에 계급 이미지 미리보기 · 플레이어 박스·랭킹 정렬 개선 · 보안 점검: 이름/이미지/백업 파일 검증 · 계급 계산 안전장치 · 중복 기록으로 계급 튀는 문제 수정 · 백업 완전 복원 · 계급 보정 겹침 방지 · 점검 도구) / 이전: v13 (한계돌파 도전자 카드 글씨 확대 · 전체 백업에 스피드/타임어택/한계돌파 기록·층별 기술·프리셋 포함)</p>
   </div>
 
   <div class="page-tab-row">
@@ -3883,6 +3883,7 @@ body{
       <button class="btn btn-yellow btn-block" id="backup-export-btn" style="margin-bottom:10px;">💾 전체 백업 내보내기</button>
       <button class="btn btn-outline btn-block" id="backup-import-btn">📤 전체 백업 가져오기</button>
       <input type="file" id="backup-import-input" accept="application/json,.json" style="display:none;">
+      <button class="btn btn-outline btn-block hidden" id="reset1214-restore-btn" style="margin-top:10px;">↩️ 12월 14일 초기화 전으로 되돌리기</button>
     </div>
     <div class="card">
       <div class="section-label">계급 JSON 적용 (무조건 덮어쓰기)</div>
@@ -4256,7 +4257,7 @@ body{
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0;">
         <div style="background:var(--panel-soft); border-radius:10px; padding:10px;"><div style="font-size:20px; font-weight:800;" id="mission-result-combo">0</div><div style="font-size:11px; color:var(--ink-soft); font-weight:700;">MAX COMBO</div></div>
         <div style="background:var(--panel-soft); border-radius:10px; padding:10px;"><div style="font-size:20px; font-weight:800;" id="mission-result-miss">0</div><div style="font-size:11px; color:var(--ink-soft); font-weight:700;">걸림</div></div>
-        <div style="background:var(--panel-soft); border-radius:10px; padding:10px;"><div style="font-size:20px; font-weight:800;" id="mission-result-exp">0</div><div style="font-size:11px; color:var(--ink-soft); font-weight:700;">획득 개수</div></div>
+        <div style="background:var(--panel-soft); border-radius:10px; padding:10px;"><div style="font-size:20px; font-weight:800;" id="mission-result-exp">0</div><div style="font-size:11px; color:var(--ink-soft); font-weight:700;">획득 경험치</div></div>
       </div>
       <div class="preset-hint" id="mission-result-hint"></div>
     </div>
@@ -5251,6 +5252,21 @@ body{
   }
   function getPersonalLevel(name){
     return getLevelForCount(getPersonalTotalCount(name));
+  }
+  /* ---------- 실제로 넘은 개수 (기록) / 경험치 분리 (2026-12-14) ----------
+     count = 경험치(계급 계산용, 예전과 같음), jumps = 실제로 넘은 개수(0.5초에 1개).
+     예전 기록에 jumps가 없으면: 시합·수동 기록은 count가 곧 넘은 개수,
+     한계돌파·미션·스피드 경험치·팀 보너스·계급 조정은 넘은 개수가 아니므로 0으로 본다. */
+  function jumpsOf(e){
+    if(!e || e.voided) return 0;
+    if(e.jumps != null) return Number(e.jumps) || 0;
+    if(e.teamBonus || e.rankAdjust || e.limitbreak || e.missionMode || e.speedMode) return 0;
+    return e.count || 0;
+  }
+  function getPersonalJumps(name){
+    const entries = recsOf(name);
+    if(!entries || entries.length === 0) return 0;
+    return entries.reduce((sum, e) => sum + jumpsOf(e), 0);
   }
   function getTeamLevel(name){
     return getLevelForCount(getTeamTotalCount(name));
@@ -7227,6 +7243,7 @@ body{
         const idx = list.findIndex(e => e.id === r.id);
         if(idx === -1) return;
         list[idx].count = val;
+        { const ed = list[idx]; if(!(ed.teamBonus || ed.rankAdjust || ed.limitbreak || ed.missionMode || ed.speedMode)) ed.jumps = val; }
         queueRecordsCommit(r.name);
         if(awardMedalsForName(r.name)) savePlayerMedalsToStorage();
         renderHof();
@@ -7704,7 +7721,7 @@ body{
     const teamBonusCount = getTeamTotalCount(name);
     const teamLevel = getTeamLevel(name);
     const totalBreakdownHtml = teamBonusCount > 0
-      ? `<br>🤝 팀전 <b style="color:var(--pink);">${teamLevel}계급</b> (팀 보너스 누적 <b style="color:var(--pink);">${teamBonusCount}</b>개)`
+      ? `<br>🤝 팀전 <b style="color:var(--pink);">${teamLevel}계급</b> (팀 경험치 누적 <b style="color:var(--pink);">${teamBonusCount}</b>)`
       : '';
     recordSummary.classList.remove('hidden');
     recordSummary.innerHTML = `
@@ -7712,7 +7729,7 @@ body{
         ${personalRankBadgeHtml(name)}<span class="record-hero-name">${escapeHtml(name)}</span>${medalBadgeHtml(name)}
       </div>
       <div class="record-hero-stats">
-        현재 <b>개인 ${level}계급</b> (개인 누적 ${personalCount}개)${totalBreakdownHtml} · 총 <b>${realEntries.length}</b>판 참가${best ? ` · 최고 기록 <b>${best.count}개</b> (${best.date})` : ''}
+        현재 <b>개인 ${level}계급</b> · 넘은 개수 누적 <b>${getPersonalJumps(name)}</b>개 · 경험치 누적 ${personalCount}${totalBreakdownHtml} · 총 <b>${realEntries.length}</b>판 참가${best ? ` · 최고 기록 <b>${best.count}개</b> (${best.date})` : ''}
       </div>
       ${inRoster
         ? `<button class="btn btn-outline btn-block" id="record-hero-remove-btn" style="margin-top:8px;">🗑️ 명단에서 삭제</button>`
@@ -7761,6 +7778,12 @@ body{
         }
         elapsedClass += ' record-elapsed-adjust';
         countClass += ' record-count-adjust';
+      }else if(e.speedMode){
+        elapsedLabel = '⏱ 스피드줄넘기' + (e.speedGrade ? ` · ${e.speedGrade}등급` : '');
+        elapsedClass += ' record-elapsed-adjust';
+      }else if(e.missionMode){
+        elapsedLabel = '🎯 미션 타임어택' + (e.timeSec ? ` · ${formatTime(e.timeSec)}` : '');
+        elapsedClass += ' record-elapsed-adjust';
       }else if(e.manual){
         elapsedLabel = '수동 입력';
       }else{
@@ -7772,7 +7795,7 @@ body{
       row.innerHTML = `
         <div class="record-date">${e.date}<br><span class="record-time">${e.time}</span></div>
         <div class="record-stats">
-          <div class="${countClass}">${e.count}개</div>
+          <div class="${countClass}">${jumpsOf(e)}개 <span style="font-size:0.62em;font-weight:700;opacity:0.8;">· 경험치 ${e.voided ? 0 : e.count}</span></div>
           <div class="${elapsedClass}">${elapsedLabel}</div>
         </div>
         <div class="record-actions">
@@ -7910,6 +7933,7 @@ body{
       const val = parseInt(input.value, 10);
       if(isNaN(val) || val < 0){ alert('올바른 개수를 입력하세요.'); return; }
       records[name][idx].count = val;
+      { const ed = records[name][idx]; if(!(ed.teamBonus || ed.rankAdjust || ed.limitbreak || ed.missionMode || ed.speedMode)) ed.jumps = val; }
       queueRecordsCommit(name);
       // 기록 추가 때와 마찬가지로, 개수를 수정해서 누적 개수가 새 훈장 기준을 넘었다면 훈장도 챙겨준다.
       // (예전엔 '기록 추가'에서만 이 체크를 하고 '기록 수정'에서는 빠져있어서, 개수를 늘려 고쳐도
@@ -7939,6 +7963,7 @@ body{
       date: now.toISOString().slice(0, 10),
       time: now.toTimeString().slice(0, 5),
       count: count,
+      jumps: count,
       timeSec: count / RATE_PER_SEC,
       forced: false,
       manual: true
@@ -8510,6 +8535,7 @@ body{
       date: now.toISOString().slice(0, 10),
       time: now.toTimeString().slice(0, 5),
       count: count,
+      jumps: teamBonus ? 0 : count, // 팀 보너스는 경험치만, 실제 넘은 개수는 0
       timeSec: timeSec,
       forced: !!forced,
       teamBonus: !!teamBonus
@@ -10106,16 +10132,17 @@ body{
   }
 
   /* 한계돌파모드에서 얻은 경험치를 기존 계급 시스템(누적 줄넘기 개수)에 그대로 합산 */
-  function addLimitbreakRecord(name, count){
-    if(!name || !count) return;
+  function addLimitbreakRecord(name, count, jumps){
+    if(!name || (!count && !jumps)) return;
     const now = new Date();
     if(!records[name]) records[name] = [];
     records[name].push({
       id: uid(),
       date: now.toISOString().slice(0, 10),
       time: now.toTimeString().slice(0, 5),
-      count: count,
-      timeSec: 0,
+      count: count || 0,
+      jumps: jumps || 0, // 실제로 뛴 시간 기준 넘은 개수 (0.5초에 1개)
+      timeSec: (jumps || 0) / RATE_PER_SEC,
       forced: false,
       limitbreak: true // 실제 한 판 기록이 아니라 한계돌파 경험치이므로 표시해둠 (최고 기록 집계에서 제외됨)
     });
@@ -10145,7 +10172,11 @@ body{
     const runTime = new Date().toTimeString().slice(0, 5);
 
     lbParticipantSummaries = lbParticipants.map(p => {
-      if(p.expTotal > 0) addLimitbreakRecord(p.name, p.expTotal); // 획득 경험치만큼 누적 개수(=계급)에 반영
+      // 실제로 뛴 시간: 통과한 층 × 20초 + 탈락/중단한 층에서 버틴 초 → 0.5초에 1개
+      const lbJumpSec = p.levelResults.length * LB_LEVEL_SECONDS
+        + ((p.levelResults.length < lbMaxLevel && p.deathSecond != null) ? p.deathSecond : 0);
+      const lbJumps = Math.floor(lbJumpSec * RATE_PER_SEC);
+      if(p.expTotal > 0 || lbJumps > 0) addLimitbreakRecord(p.name, p.expTotal, lbJumps); // 경험치는 계급에, 넘은 개수는 기록에
       // 뭔가 한 레벨이라도 통과했을 때만 역대 기록/랭킹에 한 줄 남김 (0레벨에서 바로 중단은 기록 안 남김)
       if(p.levelResults.length > 0){
         lbRunLog.push({
@@ -10161,6 +10192,7 @@ body{
         cleared: p.levelResults.length,
         maxLevel: lbMaxLevel,
         exp: p.expTotal,
+        jumps: lbJumps,
         results: p.levelResults.slice(),
         eliminated: p.eliminated,
         deathLevel: p.deathLevel,
@@ -10177,7 +10209,7 @@ body{
     lbChallengeView.classList.add('hidden');
     lbResultView.classList.remove('hidden');
     lbRenderFinalSummary();
-    jrEndFlash('🔥 한계돌파 끝!', lbParticipantSummaries.slice().sort((a, b) => b.exp - a.exp).map(p => ({ name: p.name, big: `${p.exp}개`, sub: `${p.cleared}층` })));
+    jrEndFlash('🔥 한계돌파 끝!', lbParticipantSummaries.slice().sort((a, b) => b.exp - a.exp).map(p => ({ name: p.name, big: `${p.jumps || 0}개`, sub: `+${p.exp} EXP · ${p.cleared}층` })));
   }
 
   function lbStatusLabel(p){
@@ -10196,9 +10228,9 @@ body{
       <div class="lb-result-row" style="flex-direction:column;align-items:flex-start;gap:2px;">
         <div style="display:flex;justify-content:space-between;width:100%;">
           <span>${p.badge}${escapeHtml(p.name)} · ${p.cleared}층/${p.maxLevel}층 · ${lbStatusLabel(p)}</span>
-          <span class="lb-exp">+${p.exp}</span>
+          <span class="lb-exp">${p.jumps || 0}개 · +${p.exp} EXP</span>
         </div>
-        <div style="font-size:13px;opacity:0.85;">개인 ${p.level}계급 (개인 누적 ${p.totalCount}개) ${p.medalBadge}</div>
+        <div style="font-size:13px;opacity:0.85;">개인 ${p.level}계급 (누적 경험치 ${p.totalCount}) ${p.medalBadge}</div>
       </div>
     `).join('');
     lbResultActions.innerHTML = '';
@@ -10943,16 +10975,17 @@ body{
   }
 
   /* 미션 타임어택에서 얻은 개수를 기존 계급 시스템(누적 줄넘기 개수)에 그대로 합산 */
-  function addMissionRecord(name, count){
-    if(!name || !count) return;
+  function addMissionRecord(name, count, jumps){
+    if(!name || (!count && !jumps)) return;
     const n = new Date();
     if(!records[name]) records[name] = [];
     records[name].push({
       id: uid(),
       date: n.toISOString().slice(0, 10),
       time: n.toTimeString().slice(0, 5),
-      count: count,
-      timeSec: 0,
+      count: count || 0,
+      jumps: jumps || 0, // 실제로 뛴 시간 기준 넘은 개수 (0.5초에 1개)
+      timeSec: (jumps || 0) / RATE_PER_SEC,
       forced: false,
       missionMode: true // 실제 한 판 기록이 아니라 미션 타임어택 경험치이므로 표시 (최고 기록 집계에서 제외됨)
     });
@@ -10971,6 +11004,7 @@ body{
       date: n.toISOString().slice(0, 10),
       time: n.toTimeString().slice(0, 5),
       count: exp,
+      jumps: meta.count != null ? (Number(meta.count) || 0) : 0, // 스피드는 실제로 센 개수가 곧 넘은 개수
       timeSec: 0,
       forced: false,
       missionMode: true, // 실제 한 판 기록이 아니라 경험치이므로 표시 (최고 기록 집계에서 제외됨)
@@ -11297,6 +11331,7 @@ body{
     const dt = (now - missionState.lastTs)/1000;
     missionState.lastTs = now;
     missionState.timeLeft -= dt;
+    missionState.playedSec = (missionState.playedSec || 0) + dt; // 실제로 뛴 시간(일시정지 제외)
     document.getElementById('mission-timer').textContent = Math.max(0, missionState.timeLeft).toFixed(2);
     document.getElementById('mission-progress-bar').style.width = Math.max(0, Math.min(100, (missionState.timeLeft/missionState.timeLimit)*100)) + '%';
     if(missionState.timeLeft <= 0){
@@ -11332,7 +11367,8 @@ body{
     const { grade, bonus } = computeMissionGrade(roundReached);
     const totalCount = missionState.expEarned + bonus;
     const prevLevel = getPersonalLevel(missionState.playerName);
-    addMissionRecord(missionState.playerName, totalCount);
+    const missionJumps = Math.floor((missionState.playedSec || 0) * RATE_PER_SEC);
+    addMissionRecord(missionState.playerName, totalCount, missionJumps);
     addMissionRunLog(missionState.playerName, missionState.difficulty, roundReached, missionState.lastRound+1, grade, totalCount, cleared);
     const newLevel = getPersonalLevel(missionState.playerName);
     document.getElementById('mission-result-badge').innerHTML = rankBadgeHtmlForLevel(newLevel);
@@ -11372,9 +11408,9 @@ body{
     document.getElementById('mission-result-miss').textContent = missionState.missCount;
     document.getElementById('mission-result-exp').textContent = totalCount;
     document.getElementById('mission-result-hint').textContent =
-      `기술 획득 ${missionState.expEarned}개 + ${grade}등급 보너스 ${bonus}개 = 총 ${totalCount}개 · 누적 ${getPlayerTotalCount(missionState.playerName)}개 · 현재 ${newLevel}계급`;
+      `넘은 개수 ${missionJumps}개 · 경험치: 기술 ${missionState.expEarned} + ${grade}등급 보너스 ${bonus} = ${totalCount} EXP · 누적 경험치 ${getPlayerTotalCount(missionState.playerName)} · 현재 ${newLevel}계급`;
     missionPlayScreen.classList.add('hidden');
-    missionResultScreen.classList.remove('hidden');    jrEndFlash('🎯 미션 끝!', [{ name: missionState.playerName, big: `${totalCount}개`, sub: `${grade}등급` }]);
+    missionResultScreen.classList.remove('hidden');    jrEndFlash('🎯 미션 끝!', [{ name: missionState.playerName, big: `${missionJumps}개`, sub: `+${totalCount} EXP · ${grade}등급` }]);
   }
   document.getElementById('mission-result-finish-btn').addEventListener('click', () => {
     missionState = null;
@@ -11418,10 +11454,11 @@ body{
   // 2026-09-22 v22: 스피드줄넘기 획득 경험치 표 (기준 개수는 원래대로)
   // 모아뛰기·번갈아뛰기: B+200 A300 A+400 S500 S+600 SS700 SS+750 SSS800 SSS+900
   // 이중뛰기: 위 값을 1.5로 나눈 값 (특수 등급은 SSS+ 다음부터 100씩 올린 값을 1.5로 나눔)
+  // 2026-12-14: 등급별 경험치 2배 (B+400 ~ SSS+1800, 특수 등급도 2배)
   const SPEED_EXP_TABLE = {
-    'B': 200, 'B+': 200, 'A': 300, 'A+': 400, 'S': 500, 'S+': 600,
-    'SS': 700, 'SS+': 750, 'SSS': 800, 'SSS+': 900,
-    'Legendary': 1000, 'Mythic': 1100, 'Eternal': 1200, 'Ultimate': 1300
+    'B': 400, 'B+': 400, 'A': 600, 'A+': 800, 'S': 1000, 'S+': 1200,
+    'SS': 1400, 'SS+': 1500, 'SSS': 1600, 'SSS+': 1800,
+    'Legendary': 2000, 'Mythic': 2200, 'Eternal': 2400, 'Ultimate': 2600
   };
   const SPEED_DOUBLE_DIVISOR = 1.5;
   const SPEED_EXP_VERSION = 3; // 기존 기록 하향 패치 버전 표시 (이 표시가 붙은 기록은 다시 고치지 않음)
@@ -12181,6 +12218,76 @@ body{
     try{ await storage.set('limitbreak-skill-presets', JSON.stringify(lbSkillPresets), false); }catch(e){ /* 무시 */ }
   }
   let lbSkillPresets = await loadLbSkillPresetsFromStorage(); // { 프리셋이름: { normal:[20], hard:[20], exp:[20] } }
+
+  /* ---------- 2026-12-14 줄넘기 기록·계급 초기화 (명단은 그대로) ----------
+     기록 방식이 바뀌어(넘은 개수 = 0.5초에 1개, 경험치는 따로) 예전 기록을 한 번만 비운다.
+     비우기 전에 ① 앱 저장소(클라우드 포함)에 전체 사본 보관 ② 폰 다운로드 폴더에 백업 파일 저장.
+     사본이 저장되지 않으면 초기화하지 않는다. 전체 백업 칸의 '초기화 전으로 되돌리기'로 언제든 복구 가능. */
+  const RESET1214_DONE = 'reset-20261214-done';
+  const RESET1214_BACKUP = 'backup-before-reset-20261214';
+  async function storageText(key){
+    try{ const r = await storage.get(key, false); return (r && r.value) ? r.value : null; }catch(e){ return null; }
+  }
+  function downloadJsonFile(fileName, text){
+    try{
+      const blob = new Blob([text], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }catch(e){}
+  }
+  async function runReset1214(){
+    if(await storageText(RESET1214_DONE)) return false;
+    const hasData = Object.keys(records || {}).length > 0 || speedRuns.length > 0 || lbRunLog.length > 0 || missionRunLog.length > 0;
+    if(hasData){
+      const text = JSON.stringify(buildFullBackupPayload());
+      let saved = false;
+      try{ saved = !!(await storage.set(RESET1214_BACKUP, text, false)); }catch(e){ saved = false; }
+      if(!saved || (await storageText(RESET1214_BACKUP)) !== text){
+        console.warn('초기화 전 사본 저장 실패 - 초기화하지 않음');
+        return false;
+      }
+      downloadJsonFile('jumprope_backup_before_reset_20261214.json', text);
+    }
+    await storage.set('records', '{}', false);
+    await storage.set('speed-runs', '[]', false);
+    await storage.set('limitbreak-run-log', '[]', false);
+    await storage.set('mission-run-log', '[]', false);
+    await storage.set('title-log', '{}', false);
+    // 훈장은 가진 것·착용한 것은 그대로 두고, 300개마다 받는 도전 진행만 처음부터
+    Object.keys(playerMedals || {}).forEach(n => { if(playerMedals[n]) playerMedals[n].thresholdsAwarded = 0; });
+    await storage.set('player-medals', JSON.stringify(playerMedals), false);
+    await storage.set(RESET1214_DONE, new Date().toISOString(), false);
+    records = {}; speedRuns = []; lbRunLog = []; missionRunLog = []; titleLog = {};
+    return hasData;
+  }
+  async function restoreReset1214(){
+    const text = await storageText(RESET1214_BACKUP);
+    if(!text){ alert('보관된 초기화 전 사본이 없어요.'); return; }
+    if(!confirm('12월 14일 초기화 전의 기록·계급·랭킹으로 되돌릴까요?\n초기화 후에 새로 쌓인 기록은 사라져요.')) return;
+    let d; try{ d = JSON.parse(text); }catch(e){ alert('사본을 읽지 못했어요.'); return; }
+    await storage.set('records', JSON.stringify(d.records || {}), false);
+    await storage.set('speed-runs', JSON.stringify(d.speedRuns || []), false);
+    await storage.set('limitbreak-run-log', JSON.stringify(d.lbRunLog || []), false);
+    await storage.set('mission-run-log', JSON.stringify(d.missionRunLog || []), false);
+    await storage.set('title-log', JSON.stringify(d.titleLog || {}), false);
+    if(d.playerMedals) await storage.set('player-medals', JSON.stringify(d.playerMedals), false);
+    alert('초기화 전으로 되돌렸어요. 화면을 새로 불러올게요.');
+    setTimeout(() => location.reload(), 1500); // 클라우드 저장이 끝날 시간을 둠
+  }
+  try{
+    const didReset = await runReset1214();
+    if(didReset){
+      setTimeout(() => alert('줄넘기 기록과 계급을 초기화했어요. (명단은 그대로)\n초기화 전 내용은 백업 파일(jumprope_backup_before_reset_20261214.json)로 내려받았고, 앱 안에도 사본을 보관했어요.\n되돌리려면 [전체 백업] 칸의 "초기화 전으로 되돌리기"를 누르세요.'), 600);
+      setTimeout(() => location.reload(), 2500);
+    }
+  }catch(e){ console.warn('초기화 중 오류', e); }
+  (async () => {
+    const btn = document.getElementById('reset1214-restore-btn');
+    if(btn && await storageText(RESET1214_BACKUP)){ btn.classList.remove('hidden'); btn.addEventListener('click', restoreReset1214); }
+  })();
 
   const lbSkillPresetNameInput = document.getElementById('lb-skill-preset-name-input');
   const lbSkillPresetSaveBtn = document.getElementById('lb-skill-preset-save-btn');
