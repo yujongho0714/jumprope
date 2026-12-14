@@ -3612,7 +3612,7 @@ body{
   <div class="masthead">
     <h1>정도 줄넘기 시합</h1>
     <p>최대 16명 · 4×4 자리 배치 · 걸리면 터치 · 자동 순위</p>
-    <p style="font-size:11px; opacity:0.55; margin-top:2px;">파일 버전: 2026-12-14-v27 (넘은 개수·경험치 분리 · 한계돌파/미션은 0.5초에 1개로 기록 · 스피드 경험치 2배 · 기록·계급·훈장 초기화(백업 후)) / 이전: 2026-11-05-v26 (랭킹 1~3위 개수 안 보이던 문제 · 끝나면 2초 개수 표시) / 이전: 2026-11-04-v25 (랭킹 이름 잘림·한계돌파 16명 화면 맞춤·배경음악) / 이전: 2026-09-22-v24 (한계돌파 기술이 난이도에 맞게 안 나오던 버그 수정 · 백업에 한계돌파 기술·타임어택 기술·모든 프리셋 포함 · 타임어택 프리셋 · 스피드 카운트다운 · 번갈아뛰기 ±1 · 판정버튼 확대 · 스피드 경험치 새 기준 + 기존 기록 하향 패치 · 팀전 기록 직접 추가 · 스피드 기준 원래대로·등급별 경험치 3~5배 · 팀전 박스 팀색 구분 · 스피드 랭킹 줄 정리 · 계급 JSON·백업 가져오기에 계급 이미지 미리보기 · 플레이어 박스·랭킹 정렬 개선 · 보안 점검: 이름/이미지/백업 파일 검증 · 계급 계산 안전장치 · 중복 기록으로 계급 튀는 문제 수정 · 백업 완전 복원 · 계급 보정 겹침 방지 · 점검 도구) / 이전: v13 (한계돌파 도전자 카드 글씨 확대 · 전체 백업에 스피드/타임어택/한계돌파 기록·층별 기술·프리셋 포함)</p>
+    <p style="font-size:11px; opacity:0.55; margin-top:2px;">파일 버전: 2026-12-14-v27 (넘은 개수·경험치 분리 · 한계돌파/미션은 0.5초에 1개로 기록 · 스피드 경험치 2배 · 기록·계급·훈장 초기화(백업 후) · 시즌1 기록 A4 인쇄) / 이전: 2026-11-05-v26 (랭킹 1~3위 개수 안 보이던 문제 · 끝나면 2초 개수 표시) / 이전: 2026-11-04-v25 (랭킹 이름 잘림·한계돌파 16명 화면 맞춤·배경음악) / 이전: 2026-09-22-v24 (한계돌파 기술이 난이도에 맞게 안 나오던 버그 수정 · 백업에 한계돌파 기술·타임어택 기술·모든 프리셋 포함 · 타임어택 프리셋 · 스피드 카운트다운 · 번갈아뛰기 ±1 · 판정버튼 확대 · 스피드 경험치 새 기준 + 기존 기록 하향 패치 · 팀전 기록 직접 추가 · 스피드 기준 원래대로·등급별 경험치 3~5배 · 팀전 박스 팀색 구분 · 스피드 랭킹 줄 정리 · 계급 JSON·백업 가져오기에 계급 이미지 미리보기 · 플레이어 박스·랭킹 정렬 개선 · 보안 점검: 이름/이미지/백업 파일 검증 · 계급 계산 안전장치 · 중복 기록으로 계급 튀는 문제 수정 · 백업 완전 복원 · 계급 보정 겹침 방지 · 점검 도구) / 이전: v13 (한계돌파 도전자 카드 글씨 확대 · 전체 백업에 스피드/타임어택/한계돌파 기록·층별 기술·프리셋 포함)</p>
   </div>
 
   <div class="page-tab-row">
@@ -3883,6 +3883,7 @@ body{
       <button class="btn btn-yellow btn-block" id="backup-export-btn" style="margin-bottom:10px;">💾 전체 백업 내보내기</button>
       <button class="btn btn-outline btn-block" id="backup-import-btn">📤 전체 백업 가져오기</button>
       <input type="file" id="backup-import-input" accept="application/json,.json" style="display:none;">
+      <button class="btn btn-yellow btn-block season1-print-btn" style="margin-top:10px;">시즌1 마무리 기록 A4 인쇄용 저장 (zip)</button>
       <button class="btn btn-outline btn-block hidden" id="reset1214-restore-btn" style="margin-top:10px;">↩️ 12월 14일 초기화 전으로 되돌리기</button>
     </div>
     <div class="card">
@@ -3991,6 +3992,7 @@ body{
       <button class="btn btn-outline btn-block" id="hof-save-data-btn">📄 화면 순위 저장(CSV)</button>
     </div>
     <button class="btn btn-yellow btn-block" id="hof-save-print-btn" style="margin-bottom:10px;">🖨️ TOP 30 인쇄용 저장 (A4 5장 · 기록/계급/팀전/한계돌파노말/한계돌파하드, zip)</button>
+    <button class="btn btn-yellow btn-block season1-print-btn" style="margin-bottom:10px;">시즌1 마무리 기록 A4 인쇄용 저장 (초기화 전 계급·종목별 기록, zip)</button>
     <button class="btn btn-yellow btn-block" id="hof-save-all-btn" style="margin-bottom:10px;">📋 전체 명단 한번에 다운로드 (등록순·이름·성별·계급·칭호)</button>
     <button class="btn btn-outline btn-block" id="hof-back-btn">설정 화면으로</button>
   </div>
@@ -4816,6 +4818,7 @@ body{
     return merged;
   }
   async function saveRecordsToStorage(attempt){
+    while(window.__s1Busy) await new Promise(r => setTimeout(r, 200)); // 시즌1 인쇄 중엔 저장을 잠깐 미룸
     attempt = attempt || 1;
     try{
       const merged = await mergeRecordsWithStored();
@@ -4840,6 +4843,7 @@ body{
   // 그래서 삭제·수정은 저장소의 최신 값을 먼저 가져와 이 수련생의 기록만 지금 화면 내용으로 정확히 덮어쓴다.
   let recordsSaveChain = Promise.resolve();
   async function commitRecordsForName(name, attempt){
+    while(window.__s1Busy) await new Promise(r => setTimeout(r, 200)); // 시즌1 인쇄 중엔 저장을 잠깐 미룸
     attempt = attempt || 1;
     try{
       let stored = {};
@@ -4992,6 +4996,7 @@ body{
     }catch(e){ return {}; }
   }
   async function savePlayerMedalsToStorage(){
+    while(window.__s1Busy) await new Promise(r => setTimeout(r, 200)); // 시즌1 인쇄 중엔 저장을 잠깐 미룸
     try{
       const res = await storage.set('player-medals', JSON.stringify(playerMedals), false);
       if(!res) throw new Error('save failed');
@@ -5004,6 +5009,7 @@ body{
     }catch(e){ return {}; }
   }
   async function saveTitleLogToStorage(){
+    while(window.__s1Busy) await new Promise(r => setTimeout(r, 200)); // 시즌1 인쇄 중엔 저장을 잠깐 미룸
     try{ await storage.set('title-log', JSON.stringify(titleLog), false); }catch(e){ /* 조용히 무시 */ }
   }
 
@@ -7536,6 +7542,149 @@ body{
     }
   });
 
+  /* ---------- 시즌1 마무리 인쇄 (2026-12-14) ----------
+     12월 14일 초기화 전 사본(없으면 지금 기록)으로 A4 한 장씩:
+     전체 계급표 · 계급 TOP30 · 시합 기록 · 팀전 계급 · 한계돌파 노말/하드 · 미션 노말/하드 · 스피드 모아/번갈아/이중 */
+  const S1_MODES = [
+    ['rank-all', 'S1_01_rank_all', '전체 계급표'],
+    ['rank', 'S1_02_rank_top30', '계급 순위'],
+    ['record', 'S1_03_match_record', '시합 기록 순위'],
+    ['team', 'S1_04_team_rank', '팀전 계급 순위'],
+    ['lb-normal', 'S1_05_limitbreak_normal', '한계돌파 노말 순위'],
+    ['lb-hard', 'S1_06_limitbreak_hard', '한계돌파 하드 순위'],
+    ['mission-normal', 'S1_07_mission_normal', '미션 타임어택 노말 순위'],
+    ['mission-hard', 'S1_08_mission_hard', '미션 타임어택 하드 순위'],
+    ['speed-gather', 'S1_09_speed_gather', '스피드 모아뛰기 순위'],
+    ['speed-alt', 'S1_10_speed_alt', '스피드 번갈아뛰기 순위'],
+    ['speed-double', 'S1_11_speed_double', '스피드 이중뛰기 순위']
+  ];
+  function s1SpeedRows(mode){
+    const rosterNames = new Set(roster.map(r => r.name));
+    const best = {};
+    speedRuns.filter(r => r.mode === mode && rosterNames.has(r.name)).forEach(r => {
+      if(!best[r.name] || r.count > best[r.name].count) best[r.name] = r;
+    });
+    return Object.values(best).sort((a, b) => b.count - a.count).slice(0, 30);
+  }
+  function s1Rows(mode){
+    if(mode === 'rank-all') return buildRankRanking('', Infinity);
+    if(mode.indexOf('mission-') === 0) return buildMissionRanking(mode.slice(8), 30);
+    if(mode.indexOf('speed-') === 0) return s1SpeedRows(mode.slice(6));
+    return buildHofPrintRowsFor(mode);
+  }
+  function s1StatHtml(r, mode){
+    if(mode.indexOf('mission-') === 0) return `<span class="hpr-level">${r.roundReached}라운드</span><span class="hpr-sub">${r.grade || ''} · ${r.exp} EXP</span>`;
+    if(mode.indexOf('speed-') === 0){
+      const sm = mode.slice(6);
+      return `<span class="hpr-level">${r.count}개</span><span class="hpr-sub">${computeSpeedGrade(sm, r.count)}등급</span>`;
+    }
+    return null;
+  }
+  function s1RowHtml(r, idx, mode){
+    const html = hofPrintRowHtml(r, idx, (mode.indexOf('mission-') === 0 || mode.indexOf('speed-') === 0) ? 'record' : mode);
+    const custom = s1StatHtml(r, mode);
+    if(!custom) return html;
+    return html.replace(/<div class="hpr-stats">[\s\S]*?<\/div>\s*<\/div>\s*$/, `<div class="hpr-stats">${custom}</div>\n      </div>\n    `);
+  }
+  function s1SheetHtml(data, mode, label, dateText){
+    if(mode === 'rank-all'){
+      const perCol = Math.max(1, Math.ceil(data.length / 4));
+      const rowH = Math.max(14, Math.min(34, Math.floor(860 / perCol)));
+      const fs = Math.max(9, Math.min(15, Math.round(rowH * 0.48)));
+      const cells = data.map((r, i) => `
+        <div style="display:flex;align-items:center;gap:5px;padding:0 5px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:${fs}px;line-height:1.1;min-width:0;">
+          <span style="width:2em;text-align:right;opacity:0.6;flex:0 0 auto;">${i + 1}</span>
+          <span style="flex:1 1 auto;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.name)}</span>
+          <span style="flex:0 0 auto;color:#ffd54a;font-weight:800;">${r.level}계급</span>
+        </div>`).join('');
+      return `
+      <div class="hof-print-sheet">
+        <div class="hpr-header">
+          <div class="hpr-title">시즌1 명예의 전당 · ${label}</div>
+          <div class="hpr-sub-header">개인계급 기준 · 전체 ${data.length}명 · ${dateText} 마감</div>
+        </div>
+        <div style="flex:1 1 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(${perCol},${rowH}px);grid-auto-flow:column;column-gap:10px;align-content:start;overflow:hidden;">${cells}</div>
+        <div class="hpr-footer">정도 줄넘기 시합 · 시즌1 (${dateText} 마감)</div>
+      </div>`;
+    }
+    const left = data.slice(0, 15), right = data.slice(15, 30);
+    return `
+      <div class="hof-print-sheet">
+        <div class="hpr-header">
+          <div class="hpr-title">시즌1 명예의 전당 · TOP 30</div>
+          <div class="hpr-sub-header">${label} · ${dateText} 마감</div>
+        </div>
+        <div class="hpr-columns">
+          <div class="hpr-col">${left.map((r, i) => s1RowHtml(r, i, mode)).join('')}</div>
+          <div class="hpr-col">${right.map((r, i) => s1RowHtml(r, i + 15, mode)).join('')}</div>
+        </div>
+        <div class="hpr-footer">정도 줄넘기 시합 · 시즌1 (${dateText} 마감)</div>
+      </div>`;
+  }
+  async function s1RenderBlob(html){
+    hofPrintHolder.innerHTML = html;
+    const sheetEl = hofPrintHolder.querySelector('.hof-print-sheet');
+    const canvas = await window.html2canvas(sheetEl, { backgroundColor: '#0b0b12', scale: 3.125, useCORS: true });
+    hofPrintHolder.innerHTML = '';
+    return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('blob failed')), 'image/png'));
+  }
+  async function season1PrintSave(btn){
+    if(btn.disabled) return;
+    const original = btn.textContent;
+    btn.disabled = true;
+    window.__s1Busy = true;
+    // 초기화 전 사본이 있으면 그 내용으로 잠깐 바꿔서 순위를 만들고, 끝나면 반드시 지금 내용으로 돌려놓는다
+    const saved = { roster, records, speedRuns, lbRunLog, missionRunLog, playerMedals, titleLog, hofGenderFilter };
+    let dateText = now();
+    try{
+      const text = await storageText(RESET1214_BACKUP);
+      if(text){
+        const d = JSON.parse(text);
+        if(Array.isArray(d.roster) && d.roster.length) roster = d.roster;
+        records = d.records || {};
+        speedRuns = Array.isArray(d.speedRuns) ? d.speedRuns : [];
+        lbRunLog = Array.isArray(d.lbRunLog) ? d.lbRunLog : [];
+        missionRunLog = Array.isArray(d.missionRunLog) ? d.missionRunLog : [];
+        playerMedals = d.playerMedals || {};
+        titleLog = d.titleLog || {};
+        if(d.exportedAt) dateText = String(d.exportedAt).slice(0, 10);
+      }
+      hofGenderFilter = '';
+      await loadHtml2Canvas();
+      await loadJSZip();
+      const zip = new window.JSZip();
+      let count = 0;
+      for(let k = 0; k < S1_MODES.length; k++){
+        const [mode, file, label] = S1_MODES[k];
+        btn.textContent = `만드는 중 ${Math.round((k / S1_MODES.length) * 100)}% · ${label}`;
+        const data = s1Rows(mode);
+        if(!data || data.length === 0) continue;
+        const blob = await s1RenderBlob(s1SheetHtml(data, mode, label, dateText));
+        zip.file(`${file}_${dateText}.png`, blob);
+        count++;
+      }
+      if(count === 0){ alert('시즌1 기록이 없어요.'); return; }
+      btn.textContent = '압축 파일 만드는 중 100%';
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `jumprope_season1_${dateText}.zip`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      alert(`시즌1 기록 A4 ${count}장을 압축 파일 하나로 저장했어요.`);
+    }catch(e){
+      hofPrintHolder.innerHTML = '';
+      alert('시즌1 기록 저장에 실패했어요. 인터넷 연결을 확인해주세요.');
+    }finally{
+      roster = saved.roster; records = saved.records; speedRuns = saved.speedRuns; lbRunLog = saved.lbRunLog;
+      missionRunLog = saved.missionRunLog; playerMedals = saved.playerMedals; titleLog = saved.titleLog; hofGenderFilter = saved.hofGenderFilter;
+      window.__s1Busy = false;
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  }
+  document.querySelectorAll('.season1-print-btn').forEach(b => b.addEventListener('click', () => season1PrintSave(b)));
+
   // "전체 순위 한번에 다운로드": 현재 화면의 모드/성별 탭 선택과 상관없이,
   // TOP 100 제한도 없이, 명단(roster)에 추가된 순서 그대로 전원을 한 파일에 담는다.
   // 이름 · 성별 · 계급 · 누적기록 · 개인최고기록 · 보유/착용 칭호(훈장)까지 모두 같이 저장해서
@@ -9565,6 +9714,7 @@ body{
   /* ---- 한계돌파·미션·스피드 기록 안전 저장: 불러오기에 실패한 채로 저장하면 예전 기록을 덮어쓰지 않게 합치고, 실패하면 3번까지 다시 시도 ---- */
   window.__jrLoadFail = window.__jrLoadFail || {};
   async function safeListSave(key, list, keyOf){
+    while(window.__s1Busy) await new Promise(r => setTimeout(r, 200)); // 시즌1 인쇄 중엔 저장을 잠깐 미룸
     let lastErr = null;
     for(let a = 1; a <= 3; a++){
       try{
