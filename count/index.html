@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>줄넘기 개수 재기</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#101a2b;--gold:#ffc928;--red:#e23b2e;--paper:#fff}
+html,body{height:100%;background:#0b111c;color:var(--paper);font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+#board{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));background:var(--ink);border:4px solid var(--gold);padding:6px 18px 10px;min-width:150px;text-align:center}
+#num{font-size:clamp(84px,24vmin,220px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#num.hit{color:var(--gold)}
+#sub{font-size:17px;font-weight:700}
+#time{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:var(--ink);padding:8px 14px;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+#msg{position:absolute;left:12px;right:12px;bottom:calc(100px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}
+#msg span{display:inline-block;background:var(--ink);padding:9px 16px;font-size:18px;font-weight:700;line-height:1.4}
+#msg.bad span{background:var(--red)}
+#cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:46vmin;font-weight:900;color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;pointer-events:none}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;background:var(--ink)}
+button{font:inherit;font-size:19px;font-weight:800;min-height:62px;padding:0 16px;border:0;border-bottom:5px solid #0007;background:#33415c;color:#fff;cursor:pointer}
+button:active{transform:translateY(3px);border-bottom-width:2px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.go{background:var(--gold);color:var(--ink);flex:1;max-width:340px}button.stop{background:var(--red);color:#fff}
+#cover,#done{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px;text-align:center;overflow:auto}
+#cover h1{font-size:34px;font-weight:900}#cover p,#done p{font-size:18px;line-height:1.6;max-width:30em}
+#cover button,#done button{width:min(340px,100%)}
+#done{display:none}#done b.big{font-size:88px;line-height:1;color:var(--gold)}
+.real{display:flex;gap:10px;align-items:center;width:min(340px,100%)}.real button{width:70px!important;font-size:30px}.real output{flex:1;font-size:48px;font-weight:900;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div id="stage"><video id="v" playsinline muted autoplay></video><canvas id="cv"></canvas>
+<div id="board"><div id="num">0</div><div id="sub">걸림 0번</div></div><div id="time">0.0</div>
+<div id="msg" role="status"><span></span></div><div id="cd"></div>
+<div id="bar"><button id="flip">카메라 바꾸기</button><button id="len">30초</button><button id="go" class="go">시작</button></div>
+<div id="cover"><h1>줄넘기 개수 재기</h1><p>폰을 고정하고, 한 명이 머리부터 발끝까지 나오게 서 주세요.<br>모아뛰기만 셀 수 있어요.<br>영상은 저장되지 않고 밖으로 나가지 않아요.</p><button id="open" class="go" style="flex:none">카메라 켜기</button><p id="load"></p></div>
+<div id="done"><p>센 개수</p><b class="big" id="dn"></b><p id="dm"></p><p>옆에서 센 진짜 개수</p><div class="real"><button id="rm" aria-label="하나 빼기">−</button><output id="rv"></output><button id="rp" aria-label="하나 더하기">+</button></div><button id="copy">결과 복사</button><button id="again" class="go" style="flex:none">다시 재기</button></div>
+</div>
+<script type="module">
+import {PoseLandmarker} from './lib/vision_bundle.mjs';
+import {Track} from './track.js';
+const $=i=>document.getElementById(i), v=$('v'), cv=$('cv'), g=cv.getContext('2d'), crop=document.createElement('canvas'), cg=crop.getContext('2d',{willReadFrequently:false});
+let pose=null, face='environment', stream=null, T=new Track(), run=false, count=false, t0=0, LEN=30, last=-1, fps=0, fN=0, fT=0, shown=0, body=null, trace=[], real=0, log=[], lastTs=0, slowFps=99, gpu='GPU';
+const BONES=[[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[11,13],[13,15],[12,14],[14,16]];
+function say(t,bad){ const m=$('msg'); m.firstChild.textContent=t; m.style.display=t?'':'none'; m.className=bad?'bad':''; }
+async function load(){
+  const files={wasmLoaderPath:new URL('./lib/vision_wasm_internal.js',location.href).href,wasmBinaryPath:new URL('./lib/vision_wasm_internal.wasm',location.href).href};
+  const mk=d=>PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'./lib/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
+  try{ pose=await mk('GPU'); }catch(e){ gpu='CPU'; pose=await mk('CPU'); }
+}
+async function cam(){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:face,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
+  v.srcObject=stream; await v.play(); last=-1;
+}
+$('open').onclick=async()=>{
+  $('open').disabled=true; $('load').textContent='카메라를 켜고 있어요. 처음 한 번은 15MB쯤 받아서 조금 걸려요.';
+  try{ await cam(); }catch(e){ $('open').disabled=false; $('load').textContent=e.name==='NotAllowedError'?'카메라 허용을 눌러야 해요. 주소창 옆 설정에서 카메라를 허용하고 다시 눌러 주세요.':'카메라를 못 켰어요. 다른 앱이 카메라를 쓰고 있으면 끄고 다시 눌러 주세요.'; return; }
+  try{ if(!pose) await load(); }catch(e){ $('open').disabled=false; $('load').textContent='몸을 찾는 파일을 못 받았어요. 인터넷을 확인하고 다시 눌러 주세요.'; return; }
+  $('cover').style.display='none'; try{ await navigator.wakeLock?.request('screen'); }catch(e){}
+  if(!run){ run=true; fT=performance.now(); requestAnimationFrame(loop); }
+};
+function loop(){ requestAnimationFrame(loop); const now=performance.now();
+  if(v.readyState>=2&&v.currentTime!==last){ last=v.currentTime; try{ see(now); }catch(e){ console.error(e); } }
+  if(count){ const s=(now-t0)/1000; $('time').textContent=LEN?Math.max(0,LEN-s).toFixed(1):s.toFixed(1); if(LEN&&s>=LEN) stop(); }
+}
+/* 가로로 넓은 화면이면 가운데만 봐요 (옆 사람을 잡지 않게) */
+function area(){ const W=v.videoWidth,H=v.videoHeight,w=Math.min(W,Math.round(H*.8)); return [Math.round((W-w)/2),0,w,H]; }
+function see(now){
+  const W=v.videoWidth,H=v.videoHeight,[ax,ay,aw,ah]=area(), k=Math.min(1,960/ah);
+  crop.width=Math.round(aw*k); crop.height=Math.round(ah*k); cg.drawImage(v,ax,ay,aw,ah,0,0,crop.width,crop.height);
+  const ts=Math.max(lastTs+1,Math.round(now)); lastTs=ts;
+  const L=pose.detectForVideo(crop,ts).landmarks[0]; body=null; let p=null;
+  if(L){ const K=[11,12,23,24,27,28], q=K.map(i=>L[i]), ok=q.every(l=>(l.visibility??1)>.4&&l.y>0&&l.y<1);
+    const sh=(q[0].y+q[1].y)/2*ah, hip=(q[2].y+q[3].y)/2*ah, a=q[4].y*ah, b=q[5].y*ah;
+    if(ok&&sh<hip&&hip<(a+b)/2&&(a+b)/2-sh>40){ p=[sh,hip,a,b]; body=L; } }
+  if(count){ T.feed(now,p); if(trace.length<9000) trace.push([Math.round(now-t0),...(p?p.map(x=>Math.round(x*10)/10):[])]);
+    if(T.jumps!==shown){ shown=T.jumps; $('num').textContent=shown; $('num').classList.add('hit'); setTimeout(()=>$('num').classList.remove('hit'),120); }
+    $('sub').textContent='걸림 '+T.miss+'번'; }
+  fN++; if(now-fT>=1500){ fps=Math.round(fN*1000/(now-fT)); fN=0; fT=now; if(count) slowFps=Math.min(slowFps,fps); }
+  if(!p) say('머리부터 발끝까지 나오게 서 주세요',count); else if(fps&&fps<12) say('이 기기가 느려서 놓칠 수 있어요 (1초에 '+fps+'장)',true); else say(count?'':'잘 보여요. 시작을 눌러 주세요');
+  draw(W,H,ax,ay,aw,ah);
+}
+function draw(W,H,ax,ay,aw,ah){
+  const d=Math.min(2,devicePixelRatio||1), cw=innerWidth*d, ch=innerHeight*d; if(cv.width!==(cw|0)||cv.height!==(ch|0)){ cv.width=cw; cv.height=ch; }
+  const s=Math.min(cw/W,ch/H), ox=(cw-W*s)/2, oy=(ch-H*s)/2, mir=face==='user';
+  g.setTransform(1,0,0,1,0,0); g.fillStyle='#0b111c'; g.fillRect(0,0,cw,ch); if(mir) g.setTransform(-1,0,0,1,cw,0);
+  g.drawImage(v,ox,oy,W*s,H*s);
+  if(aw<W){ g.fillStyle='rgba(11,17,28,.62)'; g.fillRect(ox,oy,ax*s,H*s); g.fillRect(ox+(ax+aw)*s,oy,(W-ax-aw)*s,H*s); }
+  if(body){ const P=i=>[ox+(ax+body[i].x*aw)*s,oy+(ay+body[i].y*ah)*s]; g.lineCap='round'; g.lineWidth=5*d; g.strokeStyle='#ffc928';
+    g.beginPath(); for(const[a,b]of BONES){ g.moveTo(...P(a)); g.lineTo(...P(b)); } g.stroke(); g.fillStyle='#fff'; for(const i of[11,12,23,24,27,28]){ g.beginPath(); g.arc(...P(i),6*d,0,7); g.fill(); } }
+}
+let busy=false;
+$('go').onclick=async()=>{ if(count) return stop(); if(busy) return; busy=true;
+  for(const n of[3,2,1]){ $('cd').style.display='flex'; $('cd').textContent=n; await new Promise(r=>setTimeout(r,1000)); } $('cd').style.display='none'; busy=false;
+  T=new Track(); shown=0; trace=[]; slowFps=99; fN=0; fT=performance.now(); $('num').textContent=0; $('sub').textContent='걸림 0번'; t0=performance.now(); count=true;
+  $('go').textContent='멈춤'; $('go').classList.add('stop'); $('flip').style.display=$('len').style.display='none'; };
+function stop(){ if(!count) return; count=false; T.finish(); $('go').textContent='시작'; $('go').classList.remove('stop'); $('flip').style.display=$('len').style.display='';
+  real=T.jumps; $('dn').textContent=T.jumps; $('dm').textContent='걸림 '+T.miss+'번'+(slowFps<99?' · 1초에 '+slowFps+'장 봤어요':''); $('rv').textContent=real; $('copy').textContent='결과 복사'; $('done').style.display='flex'; }
+$('rm').onclick=()=>{ real=Math.max(0,real-1); $('rv').textContent=real; }; $('rp').onclick=()=>{ $('rv').textContent=++real; };
+$('again').onclick=()=>{ $('done').style.display='none'; $('num').textContent=0; $('sub').textContent='걸림 0번'; $('time').textContent=LEN?LEN.toFixed(1):'0.0'; };
+$('copy').onclick=async()=>{ const t=`줄넘기 시험: 진짜 ${real} / 센 개수 ${T.jumps} / 걸림 ${T.miss} / 1초에 ${slowFps}장 ${gpu}\n기록 `+trace.map(a=>a.map(Math.round).join(',')).join(';');
+  const old=()=>{ const x=document.createElement('textarea'); x.value=t; x.style.cssText='position:fixed;left:0;top:0;opacity:0'; document.body.append(x); x.focus(); x.select(); const ok=document.execCommand('copy'); x.remove(); if(!ok) throw 0; };
+  try{ try{ await navigator.clipboard.writeText(t); }catch(e){ old(); } $('copy').textContent='복사했어요. 채팅에 붙여 넣어 주세요'; }catch(e){ $('copy').textContent='복사를 못 했어요. 숫자를 적어 주세요'; } };
+$('len').onclick=()=>{ LEN={30:60,60:0,0:10,10:30}[LEN]; $('len').textContent=LEN?LEN+'초':'계속'; $('time').textContent=LEN?LEN.toFixed(1):'0.0'; };
+$('flip').onclick=async()=>{ if(busy) return; face=face==='user'?'environment':'user'; try{ await cam(); }catch(e){ say('카메라를 바꾸지 못했어요',true); } };
+$('time').textContent='30.0'; window.__s=()=>({jumps:T.jumps,miss:T.miss,fps,slowFps,gpu,body:!!body,count,n:trace.length});
+</script></body></html>
