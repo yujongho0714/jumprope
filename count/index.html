@@ -83,7 +83,7 @@ function see(now){
 }
 function draw(W,H,ax,ay,aw,ah){
   const d=Math.min(2,devicePixelRatio||1), cw=innerWidth*d, ch=innerHeight*d; if(cv.width!==(cw|0)||cv.height!==(ch|0)){ cv.width=cw; cv.height=ch; }
-  const s=Math.min(cw/W,ch/H), ox=(cw-W*s)/2, oy=(ch-H*s)/2, mir=face==='user';
+  vh=ch-$('bar').offsetHeight*d, s=Math.min(cw/W,vh/H), ox=(cw-W*s)/2, oy=(vh-H*s)/2, mir=face==='user';
   g.setTransform(1,0,0,1,0,0); g.fillStyle='#0b111c'; g.fillRect(0,0,cw,ch); if(mir) g.setTransform(-1,0,0,1,cw,0);
   g.drawImage(v,ox,oy,W*s,H*s);
   if(aw<W){ g.fillStyle='rgba(11,17,28,.62)'; g.fillRect(ox,oy,ax*s,H*s); g.fillRect(ox+(ax+aw)*s,oy,(W-ax-aw)*s,H*s); }
