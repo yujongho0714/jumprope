@@ -28,19 +28,38 @@ button.go{background:var(--gold);color:var(--ink);flex:1;max-width:340px}button.
 #cover button,#done button{width:min(340px,100%)}
 #done{display:none}#done b.big{font-size:88px;line-height:1;color:var(--gold)}
 .real{display:flex;gap:10px;align-items:center;width:min(340px,100%)}.real button{width:70px!important;font-size:30px}.real output{flex:1;font-size:48px;font-weight:900;font-variant-numeric:tabular-nums}
+
+#board{transition:border-color .2s;--c:var(--gold)}#board.on{border-color:var(--c)}#board.on #num{color:var(--c)}
+#board.on #num.hit{color:#fff}
+#num.hit{animation:tick .12s ease-out}@keyframes tick{from{transform:scale(1.16)}to{transform:none}}
+#combo{position:absolute;left:max(12px,env(safe-area-inset-left));background:var(--c,#2bd9ff);color:var(--ink);font-weight:900;font-size:clamp(24px,6.4vmin,52px);line-height:1;padding:8px 14px 9px;transform-origin:0 0;visibility:hidden}
+#combo.on{visibility:visible}#combo.up{animation:up .28s cubic-bezier(.2,1.6,.4,1)}@keyframes up{from{transform:scale(1.5)}to{transform:none}}
+#combo.end{visibility:visible;background:#55617a;color:#fff;animation:drop .8s ease-in forwards}@keyframes drop{30%{transform:rotate(5deg)}to{transform:translateY(60vh) rotate(24deg);opacity:0}}
+#edge{position:absolute;inset:0;border:0 solid var(--c);pointer-events:none;transition:border-width .25s}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;contain:strict}
+.shout{position:absolute;left:0;right:0;top:36%;text-align:center;font-weight:900;color:var(--c);-webkit-text-stroke:calc(1.4vmin + var(--k)*.12vmin) var(--ink);paint-order:stroke fill;font-size:calc(12vmin + var(--k)*.75vmin);line-height:1;white-space:nowrap;animation:shout .95s cubic-bezier(.2,1.3,.3,1) forwards}
+.shout small{display:block;font-size:.46em;color:#fff;margin-top:.18em}
+@keyframes shout{0%{transform:scale(.3) rotate(-7deg);opacity:0}22%{transform:scale(1.12) rotate(-3deg);opacity:1}70%{transform:rotate(-3deg);opacity:1}100%{transform:translateY(-7vh) rotate(-3deg);opacity:0}}
+.ring{position:absolute;left:50%;top:42%;width:26vmin;height:26vmin;margin:-13vmin;border:2.4vmin solid var(--c);border-radius:50%;animation:ring .6s ease-out forwards}
+@keyframes ring{from{transform:scale(.3);opacity:.95}to{transform:scale(var(--s));opacity:0}}
+.bit{position:absolute;left:50%;top:42%;width:4.4vmin;height:4.4vmin;margin:-2.2vmin;background:var(--b);animation:bit var(--d) cubic-bezier(.1,.7,.4,1) forwards}
+@keyframes bit{0%{opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.45);opacity:0}}
+.flash{position:absolute;inset:0;background:var(--c);animation:flash .35s ease-out forwards}@keyframes flash{from{opacity:.42}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bit,.ring,.flash{display:none}}
+@media (max-width:430px){#bar{gap:7px;padding-left:8px;padding-right:8px}#bar button{font-size:16px;padding:0 10px}}
 </style></head><body>
 <div id="stage"><video id="v" playsinline muted autoplay></video><canvas id="cv"></canvas>
-<div id="board"><div id="num">0</div><div id="sub">걸림 0번</div></div><div id="time">0.0</div>
+<div id="edge"></div><div id="board"><div id="num">0</div><div id="sub">걸림 0번</div></div><div id="time">0.0</div><div id="combo"></div><div id="fx"></div>
 <div id="msg" role="status"><span></span></div><div id="cd"></div>
-<div id="bar"><button id="flip">카메라 바꾸기</button><button id="len">30초</button><button id="go" class="go">시작</button></div>
+<div id="bar"><button id="flip">카메라 바꾸기</button><button id="len">30초</button><button id="snd">소리 꺼짐</button><button id="go" class="go">시작</button></div>
 <div id="cover"><h1>줄넘기 개수 재기</h1><p>폰을 고정하고, 한 명이 머리부터 발끝까지 나오게 서 주세요.<br>모아뛰기만 셀 수 있어요.<br>영상은 저장되지 않고 밖으로 나가지 않아요.</p><button id="open" class="go" style="flex:none">카메라 켜기</button><p id="load"></p></div>
 <div id="done"><p>센 개수</p><b class="big" id="dn"></b><p id="dm"></p><p>옆에서 센 진짜 개수</p><div class="real"><button id="rm" aria-label="하나 빼기">−</button><output id="rv"></output><button id="rp" aria-label="하나 더하기">+</button></div><button id="copy">결과 복사</button><button id="again" class="go" style="flex:none">다시 재기</button></div>
 </div>
 <script type="module">
 import {PoseLandmarker} from './lib/vision_bundle.mjs';
-import {Track} from './track.js';
+import {Track} from './track4.js';
 const $=i=>document.getElementById(i), v=$('v'), cv=$('cv'), g=cv.getContext('2d'), crop=document.createElement('canvas'), cg=crop.getContext('2d',{willReadFrequently:false});
-let pose=null, face='environment', stream=null, T=new Track(), run=false, count=false, t0=0, LEN=30, last=-1, fps=0, fN=0, fT=0, shown=0, body=null, trace=[], real=0, log=[], lastTs=0, slowFps=99, gpu='GPU';
+let pose=null, face='environment', stream=null, T=new Track(), run=false, count=false, t0=0, LEN=30, last=-1, fps=0, fN=0, fT=0, shown=0, body=null, trace=[], real=0, log=[], lastTs=0, slowFps=99, gpu='GPU', lag=0, work=0;
 const BONES=[[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[11,13],[13,15],[12,14],[14,16]];
 function say(t,bad){ const m=$('msg'); m.firstChild.textContent=t; m.style.display=t?'':'none'; m.className=bad?'bad':''; }
 async function load(){
@@ -58,16 +77,40 @@ $('open').onclick=async()=>{
   try{ await cam(); }catch(e){ $('open').disabled=false; $('load').textContent=e.name==='NotAllowedError'?'카메라 허용을 눌러야 해요. 주소창 옆 설정에서 카메라를 허용하고 다시 눌러 주세요.':'카메라를 못 켰어요. 다른 앱이 카메라를 쓰고 있으면 끄고 다시 눌러 주세요.'; return; }
   try{ if(!pose) await load(); }catch(e){ $('open').disabled=false; $('load').textContent='몸을 찾는 파일을 못 받았어요. 인터넷을 확인하고 다시 눌러 주세요.'; return; }
   $('cover').style.display='none'; try{ await navigator.wakeLock?.request('screen'); }catch(e){}
-  if(!run){ run=true; fT=performance.now(); requestAnimationFrame(loop); }
+  if(!run){ run=true; fT=performance.now(); requestAnimationFrame(loop); onFrame(); }
 };
 function loop(){ requestAnimationFrame(loop); const now=performance.now();
-  if(v.readyState>=2&&v.currentTime!==last){ last=v.currentTime; try{ see(now); }catch(e){ console.error(e); } }
+  if(!v.requestVideoFrameCallback&&v.readyState>=2&&v.currentTime!==last){ last=v.currentTime; try{ see(now); }catch(e){ console.error(e); } }
   if(count){ const s=(now-t0)/1000; $('time').textContent=LEN?Math.max(0,LEN-s).toFixed(1):s.toFixed(1); if(LEN&&s>=LEN) stop(); }
 }
+/* 콤보: 안 걸리고 이어서 뛴 개수. 색은 줄넘기 게임의 스피드 단계 색과 같고 10개마다 바뀌어요 */
+const COL=['#2bd9ff','#29ff8e','#f4ff2b','#ff9a3d','#ff5a72','#ff5ee2','#b98bff'], WORD=['좋아요','잘한다','멋지다','대단해','굉장해','엄청나','최고다','놀랍다','거의 다 왔다','백 콤보'];
+let cb=0, best=0, mark=0, snd=false; const SFX=[1,2,3,4].map(i=>{ const a=new Audio('./sfx/el_scombo'+i+'.mp3'); a.preload='none'; return a; });
+function comboReset(){ cb=0; best=0; mark=0; $('board').classList.remove('on'); $('combo').className=''; $('edge').style.borderWidth='0'; $('fx').textContent=''; }
+function combo(n){
+  if(n===cb) return; const was=cb; cb=n; best=Math.max(best,n); const c=$('combo'), st=$('stage').style;
+  if(!n){ mark=0; $('board').classList.remove('on'); $('edge').style.borderWidth='0'; if(was>=5){ c.textContent='콤보 끝 '+was; c.className='end'; setTimeout(()=>{ if(!cb) c.className=''; },800); } else c.className=''; return; }
+  const tier=Math.floor(n/10), col=COL[tier%COL.length]; st.setProperty('--c',col); $('board').style.setProperty('--c',col);
+  $('board').classList.add('on'); $('edge').style.borderWidth=Math.min(18,tier*3)+'px';
+  if(n>=5){ c.style.top=($('board').offsetTop+$('board').offsetHeight+8)+'px'; c.textContent=n+' 콤보'; if(!c.classList.contains('on')||n%5===0){ c.className='on'; void c.offsetWidth; c.className='on up'; } }
+  if(tier>mark){ mark=tier; burst(n-n%10,tier); }
+}
+function burst(n,tier){
+  const f=$('fx'), k=Math.min(tier,10), big=n%50===0, add=(cls,ms,css,html)=>{ const e=document.createElement('div'); e.className=cls; for(const q in css) e.style.setProperty(q,css[q]); if(html) e.innerHTML=html; f.append(e); setTimeout(()=>e.remove(),ms); };
+  f.textContent=''; if(big) add('flash',360,{});
+  for(let i=0;i<(big?3:1);i++) add('ring',900,{'--s':3+k*.35+i,'animation-delay':i*.1+'s'});
+  const N=Math.min(28,8+k*2+(big?8:0)); for(let i=0;i<N;i++){ const a=i/N*6.283+Math.random()*.4, d=28+Math.random()*(18+k*3); add('bit',1000,{'--b':i%3?COL[(tier+i%2)%COL.length]:'#fff','--x':Math.cos(a)*d+'vmin','--y':Math.sin(a)*d+'vmin','--r':Math.random()*600-300+'deg','--d':.55+Math.random()*.35+'s'}); }
+  add('shout',960,{'--k':k},n+' 콤보<small>'+(n>=100&&n%100===0?n+'개 돌파':WORD[Math.min(9,(tier-1)%10)])+'</small>');
+  if(snd){ const a=SFX[big?3:(tier-1)%3]; a.currentTime=0; a.play().catch(()=>{}); }
+}
+$('snd').onclick=()=>{ snd=!snd; $('snd').textContent=snd?'소리 켜짐':'소리 꺼짐'; if(snd){ SFX.forEach(a=>a.load()); SFX[0].play().catch(()=>{}); } };
+window.__combo=combo;
+/* 카메라 그림이 도착하자마자 바로 봐요. 카메라가 찍은 뒤 숫자가 바뀔 때까지 걸린 시간도 재요 */
+function onFrame(){ if(!v.requestVideoFrameCallback) return; v.requestVideoFrameCallback((n,m)=>{ const a=performance.now(); try{ see(m.captureTime||n); }catch(e){ console.error(e); } const b=performance.now(); lag=lag*.9+(b-(m.captureTime||a))*.1; work=work*.9+(b-a)*.1; onFrame(); }); }
 /* 가로로 넓은 화면이면 가운데만 봐요 (옆 사람을 잡지 않게) */
 function area(){ const W=v.videoWidth,H=v.videoHeight,w=Math.min(W,Math.round(H*.8)); return [Math.round((W-w)/2),0,w,H]; }
 function see(now){
-  const W=v.videoWidth,H=v.videoHeight,[ax,ay,aw,ah]=area(), k=Math.min(1,960/ah);
+  const W=v.videoWidth,H=v.videoHeight,[ax,ay,aw,ah]=area(), k=Math.min(1,640/ah);
   crop.width=Math.round(aw*k); crop.height=Math.round(ah*k); cg.drawImage(v,ax,ay,aw,ah,0,0,crop.width,crop.height);
   const ts=Math.max(lastTs+1,Math.round(now)); lastTs=ts;
   const L=pose.detectForVideo(crop,ts).landmarks[0]; body=null; let p=null;
@@ -75,8 +118,8 @@ function see(now){
     const sh=(q[0].y+q[1].y)/2*ah, hip=(q[2].y+q[3].y)/2*ah, a=q[4].y*ah, b=q[5].y*ah;
     if(ok&&sh<hip&&hip<(a+b)/2&&(a+b)/2-sh>40){ p=[sh,hip,a,b]; body=L; } }
   if(count){ T.feed(now,p); if(trace.length<9000) trace.push([Math.round(now-t0),...(p?p.map(x=>Math.round(x*10)/10):[])]);
-    if(T.jumps!==shown){ shown=T.jumps; $('num').textContent=shown; $('num').classList.add('hit'); setTimeout(()=>$('num').classList.remove('hit'),120); }
-    $('sub').textContent='걸림 '+T.miss+'번'; }
+    if(T.jumps!==shown){ shown=T.jumps; $('num').textContent=shown; $('num').classList.add('hit'); setTimeout(()=>$('num').classList.remove('hit'),90); }
+    $('sub').textContent='걸림 '+T.miss+'번'; combo(T.active?T.since:0); }
   fN++; if(now-fT>=1500){ fps=Math.round(fN*1000/(now-fT)); fN=0; fT=now; if(count) slowFps=Math.min(slowFps,fps); }
   if(!p) say('머리부터 발끝까지 나오게 서 주세요',count); else if(fps&&fps<12) say('이 기기가 느려서 놓칠 수 있어요 (1초에 '+fps+'장)',true); else say(count?'':'잘 보여요. 시작을 눌러 주세요');
   draw(W,H,ax,ay,aw,ah);
@@ -94,15 +137,15 @@ let busy=false;
 $('go').onclick=async()=>{ if(count) return stop(); if(busy) return; busy=true;
   for(const n of[3,2,1]){ $('cd').style.display='flex'; $('cd').textContent=n; await new Promise(r=>setTimeout(r,1000)); } $('cd').style.display='none'; busy=false;
   T=new Track(); shown=0; trace=[]; slowFps=99; fN=0; fT=performance.now(); $('num').textContent=0; $('sub').textContent='걸림 0번'; t0=performance.now(); count=true;
-  $('go').textContent='멈춤'; $('go').classList.add('stop'); $('flip').style.display=$('len').style.display='none'; };
-function stop(){ if(!count) return; count=false; T.finish(); $('go').textContent='시작'; $('go').classList.remove('stop'); $('flip').style.display=$('len').style.display='';
-  real=T.jumps; $('dn').textContent=T.jumps; $('dm').textContent='걸림 '+T.miss+'번'+(slowFps<99?' · 1초에 '+slowFps+'장 봤어요':''); $('rv').textContent=real; $('copy').textContent='결과 복사'; $('done').style.display='flex'; }
+  $('go').textContent='멈춤'; $('go').classList.add('stop'); $('flip').style.display=$('len').style.display=$('snd').style.display='none'; comboReset(); };
+function stop(){ if(!count) return; count=false; T.finish(); $('num').textContent=T.jumps; $('go').textContent='시작'; $('go').classList.remove('stop'); $('flip').style.display=$('len').style.display=$('snd').style.display=''; const mc=best; comboReset(); best=Math.min(mc,T.jumps);
+  real=T.jumps; $('dn').textContent=T.jumps; $('dm').textContent='최고 콤보 '+best+' · 걸림 '+T.miss+'번'+(slowFps<99?' · 1초에 '+slowFps+'장 봤어요':''); $('rv').textContent=real; $('copy').textContent='결과 복사'; $('done').style.display='flex'; }
 $('rm').onclick=()=>{ real=Math.max(0,real-1); $('rv').textContent=real; }; $('rp').onclick=()=>{ $('rv').textContent=++real; };
 $('again').onclick=()=>{ $('done').style.display='none'; $('num').textContent=0; $('sub').textContent='걸림 0번'; $('time').textContent=LEN?LEN.toFixed(1):'0.0'; };
-$('copy').onclick=async()=>{ const t=`줄넘기 시험: 진짜 ${real} / 센 개수 ${T.jumps} / 걸림 ${T.miss} / 1초에 ${slowFps}장 ${gpu}\n기록 `+trace.map(a=>a.map(Math.round).join(',')).join(';');
+$('copy').onclick=async()=>{ const t=`줄넘기 시험: 진짜 ${real} / 센 개수 ${T.jumps} / 걸림 ${T.miss} / 최고 콤보 ${best} / 1초에 ${slowFps}장 ${gpu} / 늦음 ${Math.round(lag)} 계산 ${Math.round(work)}\n기록 `+trace.map(a=>a.map(Math.round).join(',')).join(';');
   const old=()=>{ const x=document.createElement('textarea'); x.value=t; x.style.cssText='position:fixed;left:0;top:0;opacity:0'; document.body.append(x); x.focus(); x.select(); const ok=document.execCommand('copy'); x.remove(); if(!ok) throw 0; };
   try{ try{ await navigator.clipboard.writeText(t); }catch(e){ old(); } $('copy').textContent='복사했어요. 채팅에 붙여 넣어 주세요'; }catch(e){ $('copy').textContent='복사를 못 했어요. 숫자를 적어 주세요'; } };
 $('len').onclick=()=>{ LEN={30:60,60:0,0:10,10:30}[LEN]; $('len').textContent=LEN?LEN+'초':'계속'; $('time').textContent=LEN?LEN.toFixed(1):'0.0'; };
 $('flip').onclick=async()=>{ if(busy) return; face=face==='user'?'environment':'user'; try{ await cam(); }catch(e){ say('카메라를 바꾸지 못했어요',true); } };
-$('time').textContent='30.0'; window.__s=()=>({jumps:T.jumps,miss:T.miss,fps,slowFps,gpu,body:!!body,count,n:trace.length});
+$('time').textContent='30.0'; window.__s=()=>({jumps:T.jumps,miss:T.miss,fps,slowFps,gpu,lag,work,body:!!body,count,n:trace.length});
 </script></body></html>
